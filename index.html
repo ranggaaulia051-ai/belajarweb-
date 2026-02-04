@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Ujung Dunia Romantis</title>
+
+<style>
+body{
+  margin:0;height:100vh;overflow:hidden;
+  background:radial-gradient(circle at top,#1a1a1a,#000);
+  display:flex;align-items:center;justify-content:center;
+  perspective:2600px;
+  font-family:serif;color:#f7e7c0;
+}
+.scene{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+
+/* STAR */
+.star{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle,#fff,#ffd27d,#c9a24a);
+  box-shadow:0 0 14px rgba(255,215,120,.8);
+}
+
+/* CARD */
+.card{
+  position:absolute;top:50%;left:50%;
+  padding:90px 140px;border-radius:40px;
+  background:linear-gradient(145deg,#141414,#020202);
+  transform-style:preserve-3d;
+  box-shadow:
+    0 150px 280px rgba(0,0,0,.95),
+    inset 0 0 90px rgba(255,180,200,.12);
+}
+
+/* HEART BORDER */
+.heart{
+  position:absolute;
+  inset:-90px;
+  pointer-events:none;
+}
+
+.heart::before,
+.heart::after{
+  content:"";
+  position:absolute;
+  width:50%;
+  height:80%;
+  background:radial-gradient(circle at 30% 30%,#ffb6c1,#e91e63);
+  border-radius:50% 50% 0 0;
+}
+
+.heart::before{
+  left:0;
+  transform:rotate(-45deg);
+  transform-origin:100% 100%;
+}
+
+.heart::after{
+  right:0;
+  transform:rotate(45deg);
+  transform-origin:0 100%;
+}
+
+/* TEXT */
+#countdown{
+  font-size:110px;
+  text-align:center;
+  color:#ffd27d;
+}
+.content{display:none;text-align:center}
+.logo{font-size:56px;margin-bottom:16px}
+h1{margin:0;font-size:56px;letter-spacing:4px}
+p{margin:14px 0;font-size:28px;letter-spacing:5px}
+span{opacity:.75;letter-spacing:2px}
+
+/* LOVE REVEAL */
+.reveal{
+  position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(circle,
+    rgba(255,120,150,.45),
+    rgba(0,0,0,.9) 65%);
+  opacity:0;
+}
+
+/* ROSE PETAL */
+.petal{
+  position:absolute;width:14px;height:20px;
+  background:radial-gradient(circle at 30% 30%,#ff9aa2,#c2185b);
+  border-radius:60% 40% 60% 40%;
+  filter:drop-shadow(0 0 6px rgba(255,105,135,.6));
+}
+
+.tap{
+  position:fixed;bottom:16px;left:50%;
+  transform:translateX(-50%);
+  font-size:14px;opacity:.7
+}
+</style>
+</head>
+
+<body>
+<div class="scene" id="scene">
+  <div class="card" id="card">
+    <div class="heart" id="heart"></div>
+
+    <div id="countdown">3</div>
+    <div class="content" id="content">
+      <div class="logo">❤️</div>
+      <h1>I LOVE YOU</h1>
+      <p>Defryta indah Nur effe</p>
+      <span>You are my forever</span>
+    </div>
+  </div>
+</div>
+
+<div class="reveal" id="reveal"></div>
+<div class="tap" id="tap">tap layar untuk musik 🎼</div>
+
+<!-- GANTI src DENGAN LAGU KAMU -->
+<audio id="music" src="starla.mp3" preload="auto" loop></audio>
+
+<script>
+/* COUNTDOWN */
+let c=3;
+const cd=document.getElementById("countdown");
+const ct=document.getElementById("content");
+const reveal=document.getElementById("reveal");
+const tap=document.getElementById("tap");
+
+const timer=setInterval(()=>{
+  c--;
+  if(c>0) cd.textContent=c;
+  else{
+    clearInterval(timer);
+    cd.style.display="none";
+    ct.style.display="block";
+    loveReveal();
+    startMusic();
+  }
+},1000);
+
+/* CARD 3D */
+const card=document.getElementById("card");
+let rx=0, ry=0, vx=0.05, vy=0.04;
+setInterval(()=>{
+  rx+=vx; ry+=vy;
+  if(rx>12||rx<-12) vx*=-1;
+  if(ry>12||ry<-12) vy*=-1;
+  card.style.transform=
+    `translate(-50%,-50%) rotateX(${rx}deg) rotateY(${ry}deg)`;
+},30);
+
+/* HEART PULSE */
+const heart=document.getElementById("heart");
+let pulse=0, dir=0.04;
+setInterval(()=>{
+  pulse+=dir;
+  if(pulse>1||pulse<0) dir*=-1;
+  heart.style.filter=
+    `drop-shadow(0 0 ${20+pulse*25}px rgba(255,80,120,${0.6+pulse}))`;
+  heart.style.transform=`scale(${1+0.04*pulse})`;
+},40);
+
+/* STARS */
+const scene=document.getElementById("scene");
+const stars=[];
+for(let i=0;i<240;i++){
+  const s=document.createElement("div");
+  s.className="star";
+  s.x=Math.random()*innerWidth;
+  s.y=Math.random()*innerHeight;
+  s.z=Math.random()*2000-1000;
+  s.speed=Math.random()*0.6+0.3;
+  s.size=Math.random()*2+1;
+  s.style.width=s.size+"px";
+  s.style.height=s.size+"px";
+  scene.appendChild(s);
+  stars.push(s);
+}
+setInterval(()=>{
+  stars.forEach(s=>{
+    s.y-=s.speed;
+    if(s.y<0){s.y=innerHeight;s.x=Math.random()*innerWidth}
+    s.style.transform=
+      `translate3d(${s.x}px,${s.y}px,${s.z}px)`;
+  });
+},30);
+
+/* LOVE REVEAL */
+function loveReveal(){
+  let o=0;
+  const r=setInterval(()=>{
+    o+=0.03;
+    if(o>=1) clearInterval(r);
+    reveal.style.opacity=o;
+  },30);
+  petals(36);
+}
+
+function petals(n){
+  for(let i=0;i<n;i++){
+    const p=document.createElement("div");
+    p.className="petal";
+    p.x=Math.random()*innerWidth;
+    p.y=-50;
+    p.z=Math.random()*1200-600;
+    p.vy=Math.random()*1.2+0.6;
+    p.r=Math.random()*360;
+    scene.appendChild(p);
+    setInterval(()=>{
+      p.y+=p.vy;
+      p.r+=1.5;
+      if(p.y>innerHeight){p.y=-40;p.x=Math.random()*innerWidth}
+      p.style.transform=
+        `translate3d(${p.x}px,${p.y}px,${p.z}px) rotate(${p.r}deg)`;
+    },30);
+  }
+}
+
+/* MUSIC */
+const music=document.getElementById("music");
+function startMusic(){
+  music.volume=0.6;
+  music.play().then(()=>tap.style.display="none")
+  .catch(()=>tap.style.display="block");
+}
+document.body.addEventListener("click",()=>{
+  music.play();
+  tap.style.display="none";
+});
+</script>
+</body>
+</html>
